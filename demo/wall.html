@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Wall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     EDIT YOUR DASHBOARDS HERE  ↓↓↓  (see the <script> block at the
+     very bottom of this file for the CONFIG you actually change)
+     ============================================================ */
+
+  :root{
+    --bg:#000000;
+    --panel:#0c0e0d;
+    --line:rgba(255,255,255,0.10);
+    --ink:#ffffff;
+    --muted:rgba(255,255,255,0.56);
+    --accent:#A3D669;      /* signal amber */
+    --accent-dim:rgba(163,214,105,0.28);
+    --ok:#A3D669;
+    --radius:10px;
+    --chrome:46px;          /* control bar height */
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:var(--bg);overflow:hidden}
+  body{
+    font-family:"Lexend",system-ui,sans-serif;
+    color:var(--ink);
+    cursor:default;
+  }
+  body.hide-cursor{cursor:none}
+
+  /* ---- stage: holds all four iframes, always mounted/live ---- */
+  #stage{position:fixed;inset:0;background:#000}
+  .cell{
+    position:absolute;inset:0;
+    border:0;background:#000;
+    opacity:0;visibility:hidden;
+    transition:opacity .35s ease;
+  }
+  .cell.show{opacity:1;visibility:visible}
+  .cell iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+
+  /* label chip shown over the active frame in rotate mode */
+  .chip{
+    position:absolute;left:18px;top:16px;z-index:30;
+    display:none;align-items:center;gap:10px;
+    padding:8px 14px;border:1px solid var(--line);
+    background:rgba(14,16,19,.78);backdrop-filter:blur(8px);
+    border-radius:999px;font-size:14px;letter-spacing:.02em;
+    box-shadow:0 6px 22px rgba(0,0,0,.45);
+  }
+  body[data-mode="rotate"] .chip{display:inline-flex}
+  .chip .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 0 4px var(--accent-dim)}
+  .chip .idx{font-family:"Inter",monospace;color:var(--muted);font-size:12px}
+
+  /* slim progress bar across the very top in rotate mode */
+  #progress{position:absolute;left:0;top:0;height:3px;width:0;z-index:40;
+    background:linear-gradient(90deg,var(--accent),#d4ee9f);display:none}
+  body[data-mode="rotate"]:not(.paused) #progress{display:block}
+
+  /* ---------------- GRID MODE ---------------- */
+  body[data-mode="grid"] #stage{
+    display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;
+    padding:4px;background:var(--line)
+  }
+  body[data-mode="grid"] .cell{
+    position:relative;inset:auto;opacity:1;visibility:visible;transition:none
+  }
+  body[data-mode="grid"] .cell::after{
+    content:attr(data-name);position:absolute;left:10px;top:9px;
+    font:500 12px/1 "Inter",monospace;color:var(--ink);
+    padding:5px 9px;background:rgba(14,16,19,.78);border:1px solid var(--line);
+    border-radius:6px;pointer-events:none
+  }
+
+  /* ---------------- CONTROL BAR ---------------- */
+  #bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:60;height:var(--chrome);
+    display:flex;align-items:center;gap:6px;padding:0 12px;
+    background:linear-gradient(180deg,rgba(21,24,29,.0),var(--panel) 55%);
+    border-top:1px solid var(--line);
+    transform:translateY(100%);transition:transform .25s ease;
+    font-family:"Inter",monospace;font-size:13px
+  }
+  body.ui-show #bar{transform:translateY(0)}
+  #bar .grp{display:flex;align-items:center;gap:6px}
+  #bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+  #bar .brand{color:var(--muted);letter-spacing:.14em;font-size:11px;text-transform:uppercase;margin-right:4px}
+  button.ctl{
+    appearance:none;border:1px solid var(--line);background:#12150f;color:var(--ink);
+    height:30px;min-width:30px;padding:0 10px;border-radius:7px;cursor:pointer;
+    font:500 13px/1 "Inter",monospace;display:inline-flex;align-items:center;gap:6px;
+    transition:border-color .15s,background .15s
+  }
+  button.ctl:hover{border-color:var(--accent);background:#22272e}
+  button.ctl.active{border-color:var(--accent);color:var(--accent)}
+  #interval{width:54px;height:30px;background:#12150f;border:1px solid var(--line);
+    color:var(--ink);border-radius:7px;text-align:center;font-family:inherit;font-size:13px}
+  #status{margin-left:auto;color:var(--muted);font-size:12px;letter-spacing:.03em}
+  #status b{color:var(--ok);font-weight:500}
+  .hint{color:var(--muted);font-size:11px}
+
+  /* settings drawer for pasting URLs live */
+  #settings{
+    position:fixed;right:12px;bottom:calc(var(--chrome) + 10px);z-index:70;
+    width:420px;max-width:calc(100vw - 24px);
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:0 18px 50px rgba(0,0,0,.55);padding:14px;display:none
+  }
+  #settings.open{display:block}
+  #settings h3{margin:0 0 10px;font:600 12px/1 "Inter",monospace;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+  .row .n{width:20px;color:var(--accent);font-family:"Inter",monospace;font-size:12px}
+  .row input{flex:1;height:32px;background:#12150f;border:1px solid var(--line);
+    color:var(--ink);border-radius:7px;padding:0 10px;font-family:"Inter",monospace;font-size:12px}
+  .row input:focus{outline:none;border-color:var(--accent)}
+  #settings .note{font:400 11px/1.5 "Lexend",sans-serif;color:var(--muted);margin-top:8px}
+
+  /* ---- Fleetzero brand ---- */
+  html{font-variant-numeric:tabular-nums}
+  h1{font-family:'Inter',system-ui,sans-serif}
+  .fzlogo{height:3vh;width:auto;display:block;margin-bottom:.9vh;align-self:flex-start;flex:none;object-fit:contain}
+  .demo-badge{position:fixed;right:14px;top:12px;z-index:80;font:600 11px/1 "Inter",monospace;letter-spacing:.1em;text-transform:uppercase;color:#0e1013;background:#A3D669;padding:7px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+</style>
+</head>
+<body>
+  <div class="demo-badge">Demo &middot; synthetic data</div>
+  <div id="progress"></div>
+  <div class="chip"><span class="dot"></span><span id="chipName">—</span><span class="idx" id="chipIdx">1/4</span></div>
+
+  <div id="stage"></div>
+
+  <div id="settings">
+    <h3>Dashboard URLs</h3>
+    <div class="row"><span class="n">1</span><input data-i="0" placeholder="https://…"></div>
+    <div class="row"><span class="n">2</span><input data-i="1" placeholder="https://…"></div>
+    <div class="row"><span class="n">3</span><input data-i="2" placeholder="https://…"></div>
+    <div class="row"><span class="n">4</span><input data-i="3" placeholder="https://…"></div>
+    <button class="ctl" id="applyUrls" style="width:100%;justify-content:center">Apply &amp; reload frames</button>
+    <div class="note">Tip: for a permanent setup, edit the <b>CONFIG</b> at the bottom of this file instead so it survives a refresh.</div>
+  </div>
+
+  <div id="bar">
+    <span class="brand">Dashboard Wall</span>
+    <div class="grp">
+      <button class="ctl" id="modeRotate" title="Rotate full-screen (R)">◧ Rotate</button>
+      <button class="ctl" id="modeGrid" title="2×2 grid (G)">▦ Grid</button>
+    </div>
+    <span class="sep"></span>
+    <div class="grp">
+      <button class="ctl" id="prev" title="Previous (←)">◀</button>
+      <button class="ctl" id="playPause" title="Pause / play (space)">❚❚</button>
+      <button class="ctl" id="next" title="Next (→)">▶</button>
+    </div>
+    <span class="sep"></span>
+    <div class="grp">
+      <span class="hint">every</span>
+      <input id="interval" type="number" min="3" step="1" value="15">
+      <span class="hint">s</span>
+    </div>
+    <span class="sep"></span>
+    <div class="grp">
+      <button class="ctl" id="openSettings" title="Set URLs">URLs</button>
+      <button class="ctl" id="fs" title="Fullscreen (F)">⛶ Full</button>
+    </div>
+    <span id="status">mode <b id="stMode">rotate</b> · <span id="stTimer">15s</span></span>
+  </div>
+
+<script>
+/* ============================================================
+   CONFIG  —  EDIT THIS
+   - Put your four dashboard URLs in `dashboards`.
+   - rotateSeconds: how long each page is shown in Rotate mode.
+   - startMode: "rotate" or "grid".
+   - reloadMinutes: auto-refresh the dashboards this often so edits
+     you save appear on the TV on their own (0 = never).
+   ============================================================ */
+const CONFIG = {
+  startMode: "rotate",
+  rotateSeconds: 10,
+  reloadMinutes: 0,
+  dashboards: [
+    { name: "Build pipeline",       url: "./modules-aet.html", seconds: 10 },
+    { name: "Dependency tracker",   url: "./milestones.html",  seconds: 13 },
+    { name: "Battery cost",         url: "./bom.html",         seconds: 11 },
+    { name: "Burn rate",            url: "./burn-rate.html",   seconds: 8  }
+  ]
+};
+/* ====================  end of CONFIG  ==================== */
+
+const $ = s => document.querySelector(s);
+const stage = $("#stage");
+let cells = [];
+let active = 0;
+let paused = false;
+let mode = CONFIG.startMode;
+let intervalSec = CONFIG.rotateSeconds;
+let tickStart = 0, rafId = null;
+
+function buildCells(){
+  stage.innerHTML = "";
+  cells = CONFIG.dashboards.slice(0,4).map((d,i)=>{
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    cell.dataset.name = d.name || ("Dashboard " + (i+1));
+    const f = document.createElement("iframe");
+    f.src = d.url;
+    f.loading = "eager";
+    f.referrerPolicy = "no-referrer-when-downgrade";
+    // forward keystrokes from inside same-origin dashboards back to the wall
+    f.addEventListener("load", ()=>{
+      try{
+        f.contentWindow.document.addEventListener("keydown", handleKey);
+        f.contentWindow.document.addEventListener("mousemove", poke, {passive:true});
+      }catch(err){ /* cross-origin frame: keys handled at parent only */ }
+    });
+    cell.appendChild(f);
+    stage.appendChild(cell);
+    return cell;
+  });
+  // prefill settings inputs
+  document.querySelectorAll("#settings input").forEach(inp=>{
+    const i = +inp.dataset.i; inp.value = (CONFIG.dashboards[i]||{}).url || "";
+  });
+  applyMode();
+  show(0);
+}
+
+function show(i){
+  active = (i + cells.length) % cells.length;
+  cells.forEach((c,idx)=>c.classList.toggle("show", idx===active));
+  $("#chipName").textContent = cells[active].dataset.name;
+  $("#chipIdx").textContent = (active+1) + "/" + cells.length;
+  resetTimer();
+}
+function nextCell(){ show(active+1); }
+function prevCell(){ show(active-1); }
+
+function applyMode(){
+  document.body.dataset.mode = mode;
+  $("#modeRotate").classList.toggle("active", mode==="rotate");
+  $("#modeGrid").classList.toggle("active", mode==="grid");
+  $("#stMode").textContent = mode;
+  resetTimer();
+}
+function setMode(m){ mode = m; applyMode(); if(mode==="rotate") show(active); }
+
+/* ---- rotation timer with smooth progress bar ---- */
+function resetTimer(){
+  tickStart = performance.now();
+  if(rafId) cancelAnimationFrame(rafId);
+  if(mode!=="rotate" || paused){ $("#progress").style.width = "0"; return; }
+  loop();
+}
+function currentDuration(){
+  const d = CONFIG.dashboards[active];
+  return (d && d.seconds) ? d.seconds : intervalSec;
+}
+function loop(){
+  const elapsed = (performance.now() - tickStart)/1000;
+  const pct = Math.min(elapsed/currentDuration(), 1);
+  $("#progress").style.width = (pct*100) + "%";
+  if(pct>=1){ nextCell(); return; }
+  rafId = requestAnimationFrame(loop);
+}
+function setPaused(p){
+  paused = p;
+  document.body.classList.toggle("paused", paused);
+  $("#playPause").innerHTML = paused ? "▶" : "❚❚";
+  $("#playPause").classList.toggle("active", paused);
+  resetTimer();
+}
+
+/* ---- control-bar auto-hide ---- */
+let hideT;
+function poke(){
+  document.body.classList.add("ui-show");
+  document.body.classList.remove("hide-cursor");
+  clearTimeout(hideT);
+  hideT = setTimeout(()=>{
+    if($("#settings").classList.contains("open")) return;
+    document.body.classList.remove("ui-show");
+    document.body.classList.add("hide-cursor");
+  }, 3500);
+}
+["mousemove","keydown","click","touchstart"].forEach(e=>window.addEventListener(e,poke,{passive:true}));
+
+/* ---- wiring ---- */
+$("#modeRotate").onclick = ()=>setMode("rotate");
+$("#modeGrid").onclick   = ()=>setMode("grid");
+$("#prev").onclick = prevCell;
+$("#next").onclick = nextCell;
+$("#playPause").onclick = ()=>setPaused(!paused);
+$("#interval").onchange = e=>{
+  intervalSec = Math.max(3, +e.target.value||15);
+  $("#stTimer").textContent = intervalSec + "s";
+  resetTimer();
+};
+$("#fs").onclick = ()=>{
+  if(!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+};
+$("#openSettings").onclick = ()=> $("#settings").classList.toggle("open");
+$("#applyUrls").onclick = ()=>{
+  document.querySelectorAll("#settings input").forEach(inp=>{
+    const i=+inp.dataset.i, v=inp.value.trim();
+    if(!CONFIG.dashboards[i]) CONFIG.dashboards[i]={name:"Dashboard "+(i+1)};
+    CONFIG.dashboards[i].url = v || "about:blank";
+  });
+  $("#settings").classList.remove("open");
+  buildCells();
+};
+
+function handleKey(e){
+  if(e.target && e.target.tagName==="INPUT") return;
+  switch(e.key.toLowerCase()){
+    case " ": e.preventDefault(); setPaused(!paused); break;
+    case "arrowright": nextCell(); break;
+    case "arrowleft": prevCell(); break;
+    case "g": setMode(mode==="grid"?"rotate":"grid"); break;
+    case "r": setMode("rotate"); break;
+    case "f": $("#fs").click(); break;
+  }
+  poke();
+}
+document.addEventListener("keydown", handleKey);
+
+/* ---- init ---- */
+intervalSec = CONFIG.rotateSeconds;
+$("#interval").value = intervalSec;
+$("#stTimer").textContent = intervalSec + "s";
+buildCells();
+poke();
+
+/* ---- auto-reload so saved edits show up on their own ---- */
+if(CONFIG.reloadMinutes > 0){
+  setInterval(()=>{
+    cells.forEach(c=>{
+      const f = c.querySelector("iframe");
+      if(f){ f.src = f.src; }   // reload each dashboard in place
+    });
+  }, CONFIG.reloadMinutes*60*1000);
+}
+</script>
+</body>
+</html>
