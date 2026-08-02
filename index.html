@@ -130,12 +130,34 @@
     <div class="si"><span class="sd"></span>A shop-floor AI assistant that gives leadership self-serve, trustworthy production visibility.</div>
     <div class="si"><span class="sd"></span>A live build-status wall that keeps the engineering and marine commissioning teams working off one picture.</div>
     <div class="si"><span class="sd"></span>A company dependency tracker on the dining-hall TV, so everyone agrees on where the program stands.</div>
+    <div class="si"><span class="sd"></span>An operational control tower for developer-ecosystem teams: activations, budget, risks, and decisions in one view.</div>
   </div>
 
   <div class="rule"></div>
   <div class="section-label">Selected work</div>
 
-  <!-- 1. Ask MES agent -->
+  <!-- 1. Developer Ecosystem Operations -->
+  <div class="project">
+    <div class="p-head">
+      <div class="p-title">Developer Ecosystem Operations</div>
+      <span class="p-kind">Prototype · live</span>
+    </div>
+    <div class="p-one">An operational control tower for a developer-ecosystem org: the activation calendar, budgets, roadmaps, playbooks, risks, owners, and the decisions leadership has to make, held in a single view.</div>
+    <div class="livelink"><a href="https://developer-ecosystem-ops-prototype.minji391.chatgpt.site/">Live prototype: developer-ecosystem-ops-prototype →</a></div>
+    <div class="p-body">
+      <div class="pbg"><div class="k">Why I built it</div><div class="v">Developer-ecosystem teams run at real volume, across community, advocacy, developer experience and open models, each pillar with its own calendar, budget and owners. That surface area is what makes the work interesting, and it also means the operating picture naturally lives in several systems at once. I wanted to find out what it would take to hold spend, capacity, conversion and open decisions together, and what a leader would actually want on the first screen.</div></div>
+      <div class="pbg"><div class="k">What I built</div><div class="v">Five views over one operating dataset: an <b>overview</b> that surfaces what needs attention first rather than everything at once, a cross-pillar <b>calendar and budget</b>, a <b>Monday review</b> built as a decision queue, an <b>executive copilot</b> you can ask in plain language, and a <b>data-sources</b> view showing where every number came from.</div></div>
+      <div class="pbg"><div class="k">Design choice</div><div class="v">Every figure is traceable to its source. The same instinct behind the shop-floor assistant below: the model helps you ask, but it does not get to invent a number, and anyone can click through to the lineage. Built on synthetic data and structured so the same views run against real APIs without rework.</div></div>
+      <div class="pbg"><div class="k">Why this shape</div><div class="v">The easiest way for an operations tool to fail is to add another ritual on top of the work. I built this starting from the questions a leader already asks, so visibility can stand in for a status update rather than sit alongside one.</div></div>
+    </div>
+    <div class="pw-frame">
+      <iframe src="https://developer-ecosystem-ops-prototype.minji391.chatgpt.site/" title="Developer Ecosystem Operations prototype" loading="lazy"></iframe>
+    </div>
+    <div class="cap">Live and interactive right here. Full-screen: <a href="https://developer-ecosystem-ops-prototype.minji391.chatgpt.site/">developer-ecosystem-ops-prototype →</a> · Synthetic data throughout.</div>
+    <div class="tags"><span class="tag">Operating dashboard</span><span class="tag">Activation funnel</span><span class="tag">Budget &amp; capacity</span><span class="tag">Decision queue</span><span class="tag">LLM copilot</span><span class="tag">Source lineage</span></div>
+  </div>
+
+  <!-- 2. Ask MES agent -->
   <div class="project">
     <div class="p-head">
       <div class="p-title">Shop-floor AI assistant</div>
@@ -159,7 +181,7 @@
     <div class="tags"><span class="tag">Claude API (tool-use)</span><span class="tag">Node / Express proxy</span><span class="tag">Vanilla-JS engine</span><span class="tag">systemd deploy</span></div>
   </div>
 
-  <!-- 2. Live operations wall (shop-floor pipeline + dependency tracker + cost/burn) -->
+  <!-- 3. Live operations wall (shop-floor pipeline + dependency tracker + cost/burn) -->
   <div class="project">
     <div class="p-head">
       <div class="p-title">Live operations wall</div>
