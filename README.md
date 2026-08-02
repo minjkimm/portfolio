@@ -38,7 +38,9 @@ GitHub Pages serves `main` from the repo root. Committing to `main` publishes wi
 
 ## Built with
 
-Vanilla JavaScript and SVG, a Node/Express proxy for the AI assistant, systemd and a Raspberry Pi kiosk for the deployed wall, and Claude, Claude Code and Cursor throughout the building.
+**Under the hood:** vanilla JavaScript and SVG throughout, a Node/Express proxy holding the API key server-side for the AI assistant, Python for the scheduled data collectors, and cron plus systemd on a Raspberry Pi kiosk for the deployed wall. No frameworks and no build step anywhere, which is the reason one person can keep all of it running.
+
+**Built with AI, tool-agnostically:** Claude, Claude Code and Cursor for the assistant, the dashboards and this page; ChatGPT for the developer-ecosystem operations prototype.
 
 ---
 
