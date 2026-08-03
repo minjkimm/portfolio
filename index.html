@@ -127,10 +127,10 @@
   </div>
   <div class="summary">
     <div class="summary-k">Impact</div>
+    <div class="si"><span class="sd"></span>A developer-ecosystem operations dashboard that turns 100+ monthly activations into a short list of decisions leadership actually has to make.</div>
     <div class="si"><span class="sd"></span>A shop-floor AI assistant that gives leadership self-serve, trustworthy production visibility.</div>
-    <div class="si"><span class="sd"></span>A live build-status wall that keeps the engineering and marine commissioning teams working off one picture.</div>
-    <div class="si"><span class="sd"></span>A company dependency tracker on the dining-hall TV, so everyone agrees on where the program stands.</div>
-    <div class="si"><span class="sd"></span>An operational control tower for developer-ecosystem teams: activations, budget, risks, and decisions in one view.</div>
+    <div class="si"><span class="sd"></span>A live operations wall on the dining-hall TV, so the engineering, commissioning and commercial teams all work off one picture.</div>
+    <div class="si"><span class="sd"></span>Personal passion project: a powder ski-line finder using open terrain data, live weather forecasts, and a segment-level scoring model.</div>
   </div>
 
   <div class="rule"></div>
@@ -142,19 +142,19 @@
       <div class="p-title">Developer Ecosystem Operations</div>
       <span class="p-kind">Prototype · live</span>
     </div>
-    <div class="p-one">An operational control tower for a developer-ecosystem org: the activation calendar, budgets, roadmaps, playbooks, risks, owners, and the decisions leadership has to make, held in a single view.</div>
+    <div class="p-one">A prototype decision system for a developer-ecosystem org running 100+ activations a month across pillars, regions, budgets and source systems. The hard part isn't tracking the activity. It's helping leaders see what needs attention, what's working, and where a decision is actually required.</div>
     <div class="livelink"><a href="https://developer-ecosystem-ops-prototype.minji391.chatgpt.site/">Live prototype: developer-ecosystem-ops-prototype →</a></div>
     <div class="p-body">
-      <div class="pbg"><div class="k">Why I built it</div><div class="v">Developer-ecosystem teams run at real volume, across community, advocacy, developer experience and open models, each pillar with its own calendar, budget and owners. That surface area is what makes the work interesting, and it also means the operating picture naturally lives in several systems at once. I wanted to find out what it would take to hold spend, capacity, conversion and open decisions together, and what a leader would actually want on the first screen.</div></div>
-      <div class="pbg"><div class="k">What I built</div><div class="v">Five views over one operating dataset: an <b>overview</b> that surfaces what needs attention first rather than everything at once, a cross-pillar <b>calendar and budget</b>, a <b>Monday review</b> built as a decision queue, an <b>executive copilot</b> you can ask in plain language, and a <b>data-sources</b> view showing where every number came from.</div></div>
-      <div class="pbg"><div class="k">Design choice</div><div class="v">Every figure is traceable to its source. The same instinct behind the shop-floor assistant below: the model helps you ask, but it does not get to invent a number, and anyone can click through to the lineage. Built on synthetic data and structured so the same views run against real APIs without rework.</div></div>
-      <div class="pbg"><div class="k">Why this shape</div><div class="v">The easiest way for an operations tool to fail is to add another ritual on top of the work. I built this starting from the questions a leader already asks, so visibility can stand in for a status update rather than sit alongside one.</div></div>
+      <div class="pbg"><div class="k">Problem</div><div class="v">A developer-ecosystem org can run more than a hundred activations a month across pillars, regions, budgets and source systems. The hard part isn't tracking the activity. It's helping leaders see quickly what needs attention, what's working, and where a decision is genuinely required, without opening four tools to assemble the picture.</div></div>
+      <div class="pbg"><div class="k">What I built</div><div class="v">I started from the decisions leadership has to make rather than the data that happened to exist: which activations are at risk, where spend is moving away from budget, what to repeat, fix or stop, and where there is enough evidence to approve more GPU-seeding capacity. Two pieces carry it. A <b>capacity decision layer</b> that scores named cohorts and workloads against utilization, prototypes produced, production pilots and follow-on demand, then recommends fund, optimize utilization first, or hold. And a <b>results loop</b> that records an observable developer result rather than attendance, compares it to target, and forces each learning into a specific system change.</div></div>
+      <div class="pbg"><div class="k">Deployment</div><div class="v">Next.js, React and TypeScript, with server-side API routes that normalize sources into one shape. It reads synthetic operating registers through the Google Sheets API, while the Jira- and Smartsheet-style feeds demonstrate the expected structures rather than connecting live, so those adapters swap out in production without rebuilding the dashboard. The copilot runs on <b>NVIDIA Nemotron through the NIM API</b>, given a controlled summary of current dashboard data so it synthesizes from that context instead of searching freely or inventing detail.</div></div>
+      <div class="pbg"><div class="k">Impact</div><div class="v">Used as intended, the dashboard becomes the pre-read for a Monday review: routine status stays asynchronous and the meeting covers only the three or four cross-functional decisions that need leadership. Over time the results loop turns into an activation handbook regions can reuse, rather than rebuilding each format from scratch. Data is synthetic throughout, so the recommendations demonstrate the method rather than describing any real program.</div></div>
     </div>
     <div class="pw-frame">
       <iframe src="https://developer-ecosystem-ops-prototype.minji391.chatgpt.site/" title="Developer Ecosystem Operations prototype" loading="lazy"></iframe>
     </div>
     <div class="cap">Live and interactive right here. Full-screen: <a href="https://developer-ecosystem-ops-prototype.minji391.chatgpt.site/">developer-ecosystem-ops-prototype →</a> · Synthetic data throughout.</div>
-    <div class="tags"><span class="tag">Operating dashboard</span><span class="tag">Activation funnel</span><span class="tag">Budget &amp; capacity</span><span class="tag">Decision queue</span><span class="tag">LLM copilot</span><span class="tag">Source lineage</span></div>
+    <div class="tags"><span class="tag">Next.js / React</span><span class="tag">TypeScript</span><span class="tag">Google Sheets API</span><span class="tag">Nemotron via NIM API</span><span class="tag">Capacity decisions</span><span class="tag">Synthetic data</span></div>
   </div>
 
   <!-- 2. Ask MES agent -->
@@ -224,10 +224,12 @@
   </div>
 
   <footer>
-    Built solo and AI-first. The assistant, the dashboards and this page were built with Claude, Claude Code and Cursor; the operations prototype with ChatGPT. Vanilla JavaScript and SVG throughout, a Node/Express proxy for the assistant, Python for the data collectors, cron and systemd on a Raspberry Pi for the deployed wall. No frameworks, no build step, which is why one person can keep all of it running.
+    Built solo and AI-first, with Claude, Claude Code, Cursor and ChatGPT. The operations prototype runs on Next.js, React and TypeScript with a Nemotron copilot; the assistant on a Node/Express proxy holding the API key server-side; the dashboards on vanilla JavaScript and SVG, with Python collectors and a Raspberry Pi kiosk under cron and systemd.
     Reach me at <a href="mailto:minji391@gmail.com">minji391@gmail.com</a>.
   </footer>
 
 </div>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8043d9c8e3ab4fa391bb44021453a80b"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
