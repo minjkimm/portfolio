@@ -107,6 +107,18 @@
   .pw-frame iframe{width:100%;height:100%;border:0;display:block}
   @media(max-width:620px){.how{grid-template-columns:1fr;gap:4px}.pw-frame{height:460px}}
 
+  /* visuals break out wider than the text column on large screens */
+  @media(min-width:1280px){
+    .pw-frame, .chat, .shot{width:calc(100% + 110px);margin-left:-55px}
+    .pw-frame{height:650px}
+    .cap{margin-left:-55px}
+  }
+  @media(min-width:1520px){
+    .pw-frame, .chat, .shot{width:calc(100% + 190px);margin-left:-95px}
+    .pw-frame{height:700px}
+    .cap{margin-left:-95px}
+  }
+
   /* collapsible project detail */
   details.pdet{margin-top:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
   details.pdet summary{list-style:none;cursor:pointer;padding:12px 2px;display:flex;align-items:center;gap:10px;
