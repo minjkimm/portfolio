@@ -107,6 +107,18 @@
   .pw-frame iframe{width:100%;height:100%;border:0;display:block}
   @media(max-width:620px){.how{grid-template-columns:1fr;gap:4px}.pw-frame{height:460px}}
 
+  /* collapsible project detail */
+  details.pdet{margin-top:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  details.pdet summary{list-style:none;cursor:pointer;padding:12px 2px;display:flex;align-items:center;gap:10px;
+    font:600 12.5px/1 "Inter";letter-spacing:.06em;text-transform:uppercase;color:var(--accent);user-select:none}
+  details.pdet summary::-webkit-details-marker{display:none}
+  details.pdet summary::after{content:"+";margin-left:auto;font:400 17px/1 "Inter";color:var(--faint)}
+  details.pdet[open] summary::after{content:"\2212"}
+  details.pdet summary:hover{color:var(--ink)}
+  details.pdet summary .lbl{color:var(--faint);font-weight:500;text-transform:none;letter-spacing:0;font-size:12.5px}
+  details.pdet .p-body{padding:2px 0 16px}
+  @media print{details.pdet{border:0} details.pdet .p-body{display:grid !important}}
+
   .summary{margin-top:16px;border-left:2px solid var(--accent);padding:2px 0 2px 16px}
   .summary-k{font:600 12.5px/1.5 "Inter";letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin-bottom:9px}
   .si{display:flex;gap:10px;font-size:15.5px;color:var(--ink);margin-bottom:8px;max-width:720px}
@@ -144,12 +156,15 @@
     </div>
     <div class="p-one">A prototype decision system for a developer-ecosystem org running 100+ activations a month across pillars, regions, budgets and source systems. The hard part isn't tracking the activity. It's helping leaders see what needs attention, what's working, and where a decision is actually required.</div>
     <div class="livelink"><a href="https://developer-ecosystem-ops-prototype.minji391.chatgpt.site/">Live prototype: developer-ecosystem-ops-prototype →</a></div>
+    <details class="pdet">
+      <summary>Details <span class="lbl">Problem · What I built · Deployment · Impact</span></summary>
     <div class="p-body">
       <div class="pbg"><div class="k">Problem</div><div class="v">A developer-ecosystem org can run more than a hundred activations a month across pillars, regions, budgets and source systems. The hard part isn't tracking the activity. It's helping leaders see quickly what needs attention, what's working, and where a decision is genuinely required, without opening four tools to assemble the picture.</div></div>
       <div class="pbg"><div class="k">What I built</div><div class="v">I started from the decisions leadership has to make rather than the data that happened to exist: which activations are at risk, where spend is moving away from budget, what to repeat, fix or stop, and where there is enough evidence to approve more GPU-seeding capacity. Two pieces carry it. A <b>capacity decision layer</b> that scores named cohorts and workloads against utilization, prototypes produced, production pilots and follow-on demand, then recommends fund, optimize utilization first, or hold. And a <b>results loop</b> that records an observable developer result rather than attendance, compares it to target, and forces each learning into a specific system change.</div></div>
       <div class="pbg"><div class="k">Deployment</div><div class="v">Next.js, React and TypeScript, with server-side API routes that normalize sources into one shape. It reads synthetic operating registers through the Google Sheets API, while the Jira- and Smartsheet-style feeds demonstrate the expected structures rather than connecting live, so those adapters swap out in production without rebuilding the dashboard. The copilot runs on <b>NVIDIA Nemotron through the NIM API</b>, given a controlled summary of current dashboard data so it synthesizes from that context instead of searching freely or inventing detail.</div></div>
       <div class="pbg"><div class="k">Impact</div><div class="v">Used as intended, the dashboard becomes the pre-read for a Monday review: routine status stays asynchronous and the meeting covers only the three or four cross-functional decisions that need leadership. Over time the results loop turns into an activation handbook regions can reuse, rather than rebuilding each format from scratch. Data is synthetic throughout, so the recommendations demonstrate the method rather than describing any real program.</div></div>
-    </div>
+      </div>
+    </details>
     <div class="pw-frame">
       <iframe src="https://developer-ecosystem-ops-prototype.minji391.chatgpt.site/" title="Developer Ecosystem Operations prototype" loading="lazy"></iframe>
     </div>
@@ -164,12 +179,15 @@
       <span class="p-kind">AI agent</span>
     </div>
     <div class="p-one">A natural-language tool that answers live manufacturing questions like “how many modules can we build now?”, “how many passed potting?”, grounded in real production data, so anyone can self-serve without touching the MES.</div>
+    <details class="pdet">
+      <summary>Details <span class="lbl">Problem · What I built · Deployment · Impact</span></summary>
     <div class="p-body">
       <div class="pbg"><div class="k">Problem</div><div class="v">Build, inventory, and work-in-progress answers lived inside the manufacturing system. Getting them meant digging through the tool or exporting raw data, so non-engineers couldn’t self-serve, and every question routed through a few people.</div></div>
       <div class="pbg"><div class="k">What I built</div><div class="v">A Claude-powered agent using tool-use. The key design choice: a <b>deterministic engine computes every number</b> (multi-level BOM explosion, inventory totals, build-record counts, WIP-by-step), and the model only interprets the question and calls those functions. It never invents a quantity. Validated end-to-end against a live production dataset.</div></div>
       <div class="pbg"><div class="k">Deployment</div><div class="v">Chose a standalone service that holds one company API key <b>server-side (a proxy)</b> and reads live data over the intranet: zero per-user setup, the key never reaches browsers and can be rotated anytime. Kept fully separate from a teammate’s manufacturing system rather than modifying it.</div></div>
       <div class="pbg"><div class="k">Impact</div><div class="v">Gives leadership and non-engineers instant, trustworthy answers to production questions: real executive visibility into the floor, without interrupting it.</div></div>
-    </div>
+      </div>
+    </details>
     <div class="chat">
       <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="who">Example interaction</span></div>
       <div class="bubble u">How many modules can we build right now, and what’s the bottleneck?</div>
@@ -188,11 +206,14 @@
       <span class="p-kind">Dashboards · deployed</span>
     </div>
     <div class="p-one">An always-on TV wall that rotates through live operations views: the shop-floor build pipeline, a cross-team dependency tracker, battery cost, and burn rate. It reads straight from the manufacturing system and runs unattended on a Raspberry Pi.</div>
+    <details class="pdet">
+      <summary>Details <span class="lbl">Problem · What I built · Deployment</span></summary>
     <div class="p-body">
       <div class="pbg"><div class="k">Problem</div><div class="v">Production status, program dependencies, and cost each lived somewhere different (the MES, spreadsheets, a ticketing tool), so no two teams saw the same picture at the same time.</div></div>
       <div class="pbg"><div class="k">What I built</div><div class="v">I reverse-engineered the manufacturing system's API and built dashboards that read live build data, place each unit at its current station across an 8-step process, and draw a dependency timeline as SVG. A rotating wall cycles through them and self-updates on a daily cache, so it needs no maintenance, all in the company brand.</div></div>
       <div class="pbg"><div class="k">Deployment</div><div class="v">Runs on a Raspberry Pi kiosk driving office TVs. The engineering and marine commissioning teams read build status off it, and the dependency tracker sits on the dining-hall TV so the whole company agrees on where the program stands. One source of truth serves every screen.</div></div>
-    </div>
+      </div>
+    </details>
     <div class="pw-frame" style="height:auto;aspect-ratio:16/9">
       <iframe src="./demo/wall.html" title="Live operations wall demo" loading="lazy"></iframe>
     </div>
@@ -210,12 +231,15 @@
     </div>
     <div class="p-one">A backcountry-ski tool that answers one question: which line skis deep and is worth skinning under honest avalanche constraints, across 8 touring regions in Tirol and Vorarlberg.</div>
     <div class="livelink"><a href="https://minjkimm.github.io/powder-lines/">Live app: minjkimm.github.io/powder-lines →</a></div>
+    <details class="pdet">
+      <summary>Details <span class="lbl">Product framing · The model · Safety by design · Built with</span></summary>
     <div class="p-body">
       <div class="pbg"><div class="k">Product framing</div><div class="v">The whole UI mirrors a real decision sequence: which region → which line → is it safe → how do I navigate it. A region leaderboard, then a ranked run list with real place names, then the map, then an offline GPX. Product-first, not feature-first.</div></div>
       <div class="pbg"><div class="k">The model</div><div class="v">Every route is split into ~180 m segments, because a 1,000 m descent crosses aspects and slope angles that ski completely differently. Each segment scores 0–100 from open weather and terrain data (new snow, temperature trend, aging, sun, freezing level, wind loading, slope shape) and commits to a verdict a skier can act on: “Call in sick,” “Worth the skin,” “Save your legs.”</div></div>
       <div class="pbg"><div class="k">Safety by design</div><div class="v">The signature decision: <b>the score and the safety gate are independent, and the gate can’t be outbid by a high score.</b> The deepest pocket and the wind-slab problem are often the same slope, so the same wind-loading term that boosts the score also flags the danger. It never praises a line without reporting why it’s risky, and it defers to the official bulletin, permanently, in the UI.</div></div>
       <div class="pbg"><div class="k">Built with</div><div class="v">All open data: OpenStreetMap (Overpass), Open-Meteo forecast plus ERA5 archive for replaying any past date, and CARTO and OpenTopoMap basemaps, with an honest degradation ladder that always tells the user which layers are live, simulated, or fallback.</div></div>
-    </div>
+      </div>
+    </details>
     <div class="pw-frame">
       <iframe src="https://minjkimm.github.io/powder-lines/" title="Powder Lines live app" loading="lazy"></iframe>
     </div>
